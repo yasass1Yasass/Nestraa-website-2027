@@ -4,7 +4,7 @@ import { api } from '../../../convex/_generated/api'
 import type { Id } from '../../../convex/_generated/dataModel'
 import { errorMessage, isUnauthorized, useAdminSession } from '../session'
 import { IconButton } from '../editors'
-import { EmptyState, LoadingBlock, NoticeToast, PageHeader, icons, inputClass, useNotice } from '../ui'
+import { Button, EmptyState, LoadingBlock, NoticeToast, PageHeader, icons, inputClass, useNotice } from '../ui'
 import { StatusBadge, formatDate } from './OverviewPage'
 
 type Status = 'new' | 'contacted' | 'closed'
@@ -91,6 +91,18 @@ export default function EnquiriesPage() {
                     <option value="contacted">Contacted</option>
                     <option value="closed">Closed</option>
                   </select>
+                  {enquiry.status === 'closed' && enquiry.order ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        // Loaded on click so the PDF library is not part of the website's first download.
+                        void run(async () => (await import('../invoice')).downloadInvoice(enquiry), 'Invoice downloaded.')
+                      }
+                    >
+                      Download invoice
+                    </Button>
+                  ) : null}
                   <IconButton label="Delete enquiry" path={icons.trash} onClick={() => confirmDelete(enquiry._id, enquiry.name)} danger />
                 </div>
               </div>

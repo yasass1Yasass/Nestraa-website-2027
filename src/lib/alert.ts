@@ -10,6 +10,7 @@ export async function sendAlert() {
       Notice: 'A new enquiry was received on the Nestraa website.',
       'Open the dashboard': `${window.location.origin}/admin`,
       _subject: 'New enquiry on Nestraa',
+      _cc: 'info@nestraa.lk',
       _template: 'table',
       _captcha: 'false'
     })
