@@ -12,6 +12,7 @@ import type * as adminAuth from "../adminAuth.js";
 import type * as dashboard from "../dashboard.js";
 import type * as enquiries from "../enquiries.js";
 import type * as files from "../files.js";
+import type * as invoices from "../invoices.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_enquiryTypes from "../lib/enquiryTypes.js";
 import type * as lib_pricing from "../lib/pricing.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   dashboard: typeof dashboard;
   enquiries: typeof enquiries;
   files: typeof files;
+  invoices: typeof invoices;
   "lib/auth": typeof lib_auth;
   "lib/enquiryTypes": typeof lib_enquiryTypes;
   "lib/pricing": typeof lib_pricing;

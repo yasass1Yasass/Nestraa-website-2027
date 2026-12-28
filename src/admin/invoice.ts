@@ -54,8 +54,8 @@ function write(pdf: jsPDF, text: string, x: number, y: number, { size = 15, bold
 const fill = (pdf: jsPDF, color: string, x: number, y: number, w: number, h: number) =>
   pdf.setFillColor(color).rect(x * K, y * K, w * K, h * K, 'F')
 
-export function buildInvoice(enquiry: Doc<'enquiries'>, logo?: HTMLCanvasElement) {
-  const order = enquiry.order!
+export function buildInvoice(invoice: Doc<'invoices'>, logo?: HTMLCanvasElement) {
+  const { order, address } = invoice
   const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
   const text = (value: string, x: number, y: number, style?: Style) => write(pdf, value, x, y, style)
   const rule = (y: number) => fill(pdf, LINE, 68, y, 788, 1)
@@ -68,25 +68,24 @@ export function buildInvoice(enquiry: Doc<'enquiries'>, logo?: HTMLCanvasElement
   fill(pdf, GOLD, 68, 221, 788, 3)
 
   text('ORDER SUMMARY', 78, 304, { size: 40, bold: true, color: GREEN })
-  const date = new Date(enquiry._creationTime)
+  const date = new Date(invoice.orderedAt)
   const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleString('en-GB', { timeZone: 'Asia/Colombo', ...options })
-  text(`Order date: ${part({ dateStyle: 'long' })}, ${part({ timeStyle: 'short' })}`, 78, 339, { color: GREY })
-  text(`Reference: ${enquiry._id}`, 78, 363, { color: GREY })
+  text(`Invoice no: ${invoice.number}`, 78, 333, { bold: true })
+  text(`Order date: ${part({ dateStyle: 'long' })}, ${part({ timeStyle: 'short' })}`, 78, 357, { color: GREY })
+  text(`Reference: ${invoice.enquiryId}`, 78, 381, { color: GREY })
 
-  // The address is saved as the last part of the order message.
-  const address = enquiry.message.split('\nDeliver to: ')[1] ?? '-'
   const half = { size: 17, width: 350 }
-  const lines = Math.max(write(new jsPDF({ unit: 'pt' }), address, 0, 0, half), write(new jsPDF({ unit: 'pt' }), enquiry.name, 0, 0, half))
+  const lines = Math.max(write(new jsPDF({ unit: 'pt' }), address, 0, 0, half), write(new jsPDF({ unit: 'pt' }), invoice.name, 0, 0, half))
   const extra = (lines - 1) * 24
   fill(pdf, '#eef5f1', 68, 404, 788, 168 + extra)
   text('CUSTOMER', 87, 437, { size: 17, bold: true })
-  text(enquiry.name, 87, 464, half)
+  text(invoice.name, 87, 464, half)
   text('DELIVERY ADDRESS', 481, 437, { size: 17, bold: true })
   text(address, 481, 464, half)
   text('PAYMENT METHOD', 87, 521 + extra, { size: 17, bold: true })
   text('Cash on delivery', 87, 547 + extra, half)
   text('ORDER STATUS', 481, 521 + extra, { size: 17, bold: true })
-  text(enquiry.status === 'closed' ? 'Completed' : 'New order', 481, 547 + extra, half)
+  text('Completed', 481, 547 + extra, half)
 
   let y = 611 + extra
   const header = () => {
@@ -133,7 +132,7 @@ export function buildInvoice(enquiry: Doc<'enquiries'>, logo?: HTMLCanvasElement
   return pdf
 }
 
-export async function downloadInvoice(enquiry: Doc<'enquiries'>) {
+export async function downloadInvoice(invoice: Doc<'invoices'>) {
   const image = new Image()
   image.src = '/assets/Logo/Nestraa-logo.png'
   await image.decode()
@@ -142,6 +141,6 @@ export async function downloadInvoice(enquiry: Doc<'enquiries'>) {
   logo.width = 640
   logo.height = Math.round((640 * image.height) / image.width)
   logo.getContext('2d')!.drawImage(image, 0, 0, logo.width, logo.height)
-  const name = enquiry.name.trim().replace(/[\\/:*?"<>|\s]+/g, '_')
-  buildInvoice(enquiry, logo).save(`Nestraa_Order_${name}.pdf`)
+  const name = invoice.name.trim().replace(/[\\/:*?"<>|\s]+/g, '_')
+  buildInvoice(invoice, logo).save(`${invoice.number}_${name}.pdf`)
 }

@@ -22,6 +22,7 @@ export default function EnquiriesPage() {
   const enquiries = useQuery(api.enquiries.adminList, status ? { token, status } : { token })
   const updateStatus = useMutation(api.enquiries.setStatus)
   const remove = useMutation(api.enquiries.remove)
+  const issueInvoice = useMutation(api.invoices.issue)
   const { notice, success, error } = useNotice()
 
   const run = async (action: () => Promise<unknown>, message: string) => {
@@ -35,7 +36,7 @@ export default function EnquiriesPage() {
   }
 
   const confirmDelete = (id: Id<'enquiries'>, name: string) => {
-    if (window.confirm(`Delete the enquiry from ${name}? This cannot be undone.`)) {
+    if (window.confirm(`Delete the enquiry from ${name}? Any issued invoice record is kept. This cannot be undone.`)) {
       void run(() => remove({ token, id }), 'Enquiry deleted.')
     }
   }
@@ -73,6 +74,9 @@ export default function EnquiriesPage() {
                     <h2 className="font-semibold text-slate-900">{enquiry.name}</h2>
                     <StatusBadge status={enquiry.status} />
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{enquiry.type}</span>
+                    {enquiry.invoiceNumber ? (
+                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">{enquiry.invoiceNumber}</span>
+                    ) : null}
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
                     {formatDate(enquiry._creationTime)} · Ref {enquiry._id}
@@ -91,13 +95,16 @@ export default function EnquiriesPage() {
                     <option value="contacted">Contacted</option>
                     <option value="closed">Closed</option>
                   </select>
-                  {enquiry.status === 'closed' && enquiry.order ? (
+                  {enquiry.order && (enquiry.status === 'closed' || enquiry.invoiceNumber) ? (
                     <Button
                       variant="secondary"
                       size="sm"
                       onClick={() =>
                         // Loaded on click so the PDF library is not part of the website's first download.
-                        void run(async () => (await import('../invoice')).downloadInvoice(enquiry), 'Invoice downloaded.')
+                        void run(async () => {
+                          const invoice = await issueInvoice({ token, enquiryId: enquiry._id })
+                          await (await import('../invoice')).downloadInvoice(invoice)
+                        }, 'Invoice downloaded.')
                       }
                     >
                       Download invoice

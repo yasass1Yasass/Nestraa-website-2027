@@ -171,14 +171,24 @@ export const adminList = query({
   handler: async (ctx, args) => {
     await requireAdmin(ctx, args.token)
     const status = args.status
-    if (status) {
-      return await ctx.db
-        .query('enquiries')
-        .withIndex('by_status', (q) => q.eq('status', status))
-        .order('desc')
-        .take(200)
-    }
-    return await ctx.db.query('enquiries').order('desc').take(200)
+    const enquiries = status
+      ? await ctx.db
+          .query('enquiries')
+          .withIndex('by_status', (q) => q.eq('status', status))
+          .order('desc')
+          .take(200)
+      : await ctx.db.query('enquiries').order('desc').take(200)
+    return await Promise.all(
+      enquiries.map(async (enquiry) => {
+        const invoice = enquiry.order
+          ? await ctx.db
+              .query('invoices')
+              .withIndex('by_enquiry', (q) => q.eq('enquiryId', enquiry._id))
+              .unique()
+          : null
+        return { ...enquiry, invoiceNumber: invoice?.number }
+      })
+    )
   }
 })
 

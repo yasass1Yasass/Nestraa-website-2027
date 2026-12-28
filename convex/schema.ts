@@ -79,6 +79,19 @@ export default defineSchema({
     status: v.union(v.literal('new'), v.literal('contacted'), v.literal('closed'))
   }).index('by_status', ['status']),
 
+  // Issued invoices: a numbered copy of an order, kept even if the enquiry is later deleted.
+  invoices: defineTable({
+    seq: v.number(),
+    number: v.string(), // INV-WEB-0001
+    enquiryId: v.id('enquiries'),
+    orderedAt: v.number(),
+    name: v.string(),
+    email: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    address: v.string(),
+    order: orderValidator
+  }).index('by_enquiry', ['enquiryId']),
+
   // One row per admin login attempt, used to lock logins after repeated failures. Cleared on a successful login.
   loginAttempts: defineTable({}),
 
