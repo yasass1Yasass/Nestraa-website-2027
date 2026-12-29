@@ -22,7 +22,7 @@ export const contactInfo = {
   phone: '+94 770 802 174',
   email: 'info.nestraa@gmail.com',
   office: '11/A Manthenna, Kirawanagama',
-  address: 'Manthenna, Kirawanagama, Haldummulla, Sri Lanka'
+  address: '11/A Manthenna, Kirawanagama, Haldummulla, 90180, Sri Lanka'
 }
 
 export const socialLinks = [

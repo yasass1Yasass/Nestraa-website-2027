@@ -7,6 +7,8 @@ import OurProduct from './pages/OurProduct'
 import Shop from './pages/Shop'
 import ShopProduct from './pages/ShopProduct'
 import Cart from './pages/Cart'
+import PolicyPage from './pages/PolicyPage'
+import { policies } from './data/policies'
 import ProductViewer from './pages/ProductViewer'
 import Footer from './components/Footer'
 import AdminApp from './admin/AdminApp'
@@ -84,6 +86,10 @@ export default function App() {
       case 'cart':
         if (loading) return <PageLoading />
         return <Cart products={products} onContinue={() => setActivePage('shop')} onOpenProduct={openShopProduct} />
+      case 'terms':
+      case 'privacy':
+      case 'refunds':
+        return <PolicyPage policy={policies[activePage]} />
       case 'ourproduct':
         if (loading) return <PageLoading />
         return (

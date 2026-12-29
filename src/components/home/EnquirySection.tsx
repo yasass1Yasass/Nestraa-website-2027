@@ -204,7 +204,9 @@ export default function EnquirySection() {
               ) : null}
 
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs leading-5 text-slate-500">We reply within one business day.</p>
+                <p className="text-xs leading-5 text-slate-500">We reply within one business day. See our{' '}
+                  <a href="/privacy" target="_blank" className="underline">Privacy Policy</a>.
+                </p>
                 <button
                   type="submit"
                   disabled={status === 'sending'}

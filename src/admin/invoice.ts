@@ -62,7 +62,7 @@ export function buildInvoice(invoice: Doc<'invoices'>, logo?: HTMLCanvasElement)
 
   if (logo) pdf.addImage(logo, 'PNG', 77 * K, 76 * K, 211 * K, ((211 * logo.height) / logo.width) * K)
   text('NESTRAA (PVT) LTD.', 846, 107, { bold: true, color: GREY, right: true })
-  ;['Manthenna, Kirawanagama, Haldummulla', '90180, Sri Lanka', '+94 77 080 2174 | www.nestraa.lk'].forEach((line, i) =>
+  ;['11/A Manthenna, Kirawanagama, Haldummulla', '90180, Sri Lanka', '+94 77 080 2174 | www.nestraa.lk'].forEach((line, i) =>
     text(line, 846, 131 + i * 23, { color: GREY, right: true })
   )
   fill(pdf, GOLD, 68, 221, 788, 3)

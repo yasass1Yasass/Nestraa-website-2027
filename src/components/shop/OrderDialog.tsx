@@ -80,6 +80,15 @@ export default function OrderDialog({ items, summary, onSent, onClose }: OrderDi
             Delivery address
             <textarea name="address" required rows={3} maxLength={500} autoComplete="street-address" className="input-style mt-1 resize-none" />
           </label>
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" required className="mt-1 h-4 w-4 shrink-0" />
+            <span>
+              I have read and agree to the{' '}
+              <a href="/terms" target="_blank" className="underline">Terms and Conditions</a>,{' '}
+              <a href="/privacy" target="_blank" className="underline">Privacy Policy</a> and{' '}
+              <a href="/refund-policy" target="_blank" className="underline">Return and Refund Policy</a>.
+            </span>
+          </label>
           {status === 'error' ? (
             <p role="alert" className="text-sm text-red-700">Your order could not be sent. Please check your details and try again, or call us.</p>
           ) : null}

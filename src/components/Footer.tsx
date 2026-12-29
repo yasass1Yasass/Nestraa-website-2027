@@ -3,7 +3,7 @@ import { buildPath, inApp, type Page } from '../lib/router'
 const contactItems = [
   { label: 'Contact No', value: '+94 770 802 174' },
   { label: 'Email', value: 'info.nestraa@gmail.com' },
-  { label: 'Address', value: 'Manthenna, Kirawanagama, Haldummulla, Sri Lanka' }
+  { label: 'Address', value: '11/A Manthenna, Kirawanagama, Haldummulla, 90180, Sri Lanka' }
 ]
 
 const socialLinks = [
@@ -119,9 +119,22 @@ export default function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/40 sm:flex-row">
-          <span>&copy; 2026 Nestraa. All rights reserved.</span>
+          <span>&copy; 2026 Nestraa (Pvt) Ltd. All rights reserved.</span>
+          <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            {(
+              [
+                { label: 'Terms and Conditions', page: 'terms' },
+                { label: 'Privacy Policy', page: 'privacy' },
+                { label: 'Return and Refund Policy', page: 'refunds' }
+              ] as const
+            ).map((link) => (
+              <a key={link.page} href={buildPath(link.page)} onClick={inApp(() => onNavigate(link.page))} className="text-white/60 underline transition hover:text-gold-light">
+                {link.label}
+              </a>
+            ))}
+          </nav>
           {/* The admin dashboard is reached only by typing /admin in the address bar. */}
-          <span>Built by Nestraa Co ICT department</span>
+          <span>Built by Wevontis</span>
         </div>
       </div>
     </footer>

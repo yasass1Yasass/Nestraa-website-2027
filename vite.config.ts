@@ -5,7 +5,8 @@ import react from '@vitejs/plugin-react'
 import { ConvexHttpClient } from 'convex/browser'
 import { api } from './convex/_generated/api.js'
 import { contactInfo } from './src/data/home'
-import { absoluteUrl, pageMeta, SITE, type PageMeta } from './src/lib/seo'
+import { policies } from './src/data/policies'
+import { absoluteUrl, pageMeta, policyPaths, SITE, type PageMeta } from './src/lib/seo'
 import { salePrice } from './convex/lib/pricing'
 import type { Product } from './src/data/products'
 
@@ -23,7 +24,10 @@ function body(path: string, products: Product[]) {
   const product = products.find((item) => path.endsWith(`/${item.slug}`))
   const nav = `<nav>${link('/', 'Home')} ${link('/products', 'Our Products')} ${link('/shop', 'Shop')}</nav>`
   const contact = `<h2>Contact Nestraa</h2><p>${escape(`${contactInfo.address}. Phone ${contactInfo.phone}. Email ${contactInfo.email}.`)}</p>`
-  const content = product
+  const policy = policyPaths[path] && policies[policyPaths[path]]
+  const content = policy
+    ? `<h1>${escape(policy.title)}</h1>${policy.sections.map(([heading, text]) => section(escape(heading), text)).join('')}`
+    : product
     ? `<h1>${escape(product.name)}</h1>${paragraphs([product.shortDescription])}` +
       (product.image ? `<img src="${escape(product.image)}" alt="${escape(product.name)}" width="320">` : '') +
       section('Description', product.description) +
@@ -82,7 +86,7 @@ function prerender(convexUrl: string): Plugin {
       // Served for every address without its own file (see vercel.json); the app fills in the <head>.
       write('app.html', shell.replace('</head>', '  <title>Nestraa</title>\n  </head>'))
 
-      const indexed = ['/', '/products', '/shop', ...products.map((p) => `/products/${p.slug}`)]
+      const indexed = ['/', '/products', '/shop', ...Object.keys(policyPaths), ...products.map((p) => `/products/${p.slug}`)]
       const shopPages = products.filter((p) => p.inShop !== false).map((p) => `/shop/${p.slug}`)
       for (const path of [...indexed, ...shopPages, '/cart']) {
         write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, render(shell, pageMeta(path, products), path === '/cart' ? '' : body(path, products)))

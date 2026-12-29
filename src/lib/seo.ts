@@ -2,6 +2,7 @@
 // build step that writes one HTML file per page (vite.config.ts), so both always agree.
 import { salePrice } from '../../convex/lib/pricing'
 import { contactInfo, socialLinks } from '../data/home'
+import { policies } from '../data/policies'
 import type { Product } from '../data/products'
 
 export const SITE = 'https://www.nestraa.lk'
@@ -31,7 +32,7 @@ const organization = {
   telephone: contactInfo.phone,
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Manthenna, Kirawanagama',
+    streetAddress: '11/A Manthenna, Kirawanagama',
     addressLocality: 'Haldummulla',
     addressRegion: 'Uva Province',
     addressCountry: 'LK'
@@ -84,6 +85,8 @@ const home: PageMeta = {
   jsonLd: [organization, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Nestraa', url: `${SITE}/` }]
 }
 
+export const policyPaths: Record<string, keyof typeof policies> = { '/terms': 'terms', '/privacy': 'privacy', '/refund-policy': 'refunds' }
+
 export function pageMeta(pathname: string, products: Product[]): PageMeta {
   const [section, slug] = pathname.toLowerCase().split('/').filter(Boolean)
 
@@ -120,6 +123,11 @@ export function pageMeta(pathname: string, products: Product[]): PageMeta {
         breadcrumbs([['Home', '/'], ['Products', '/products'], [product.name, `/products/${product.slug}`]])
       ]
     }
+  }
+  const policy = policyPaths[`/${section}`]
+  if (policy) {
+    const { title } = policies[policy]
+    return { ...home, path: `/${section}`, title: `${title} | Nestraa`, description: `${title} of Nestraa (Pvt) Ltd.`, jsonLd: [organization] }
   }
   if (section === 'cart') return { ...home, path: '/cart', title: 'Your cart | Nestraa', noindex: true, jsonLd: [] }
   return home

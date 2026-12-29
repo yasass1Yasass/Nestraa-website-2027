@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 
-export type Page = 'home' | 'ourproduct' | 'shop' | 'shopitem' | 'productviewer' | 'cart' | 'admin'
+export type Page = 'home' | 'ourproduct' | 'shop' | 'shopitem' | 'productviewer' | 'cart' | 'terms' | 'privacy' | 'refunds' | 'admin'
 
 // Public URLs for each page. Product pages live at /products/<slug>, e.g.
 // https://www.nestraa.lk/products/chilli-powder (used by the packaging QR codes).
@@ -10,6 +10,9 @@ const pagePaths: Record<Exclude<Page, 'productviewer' | 'shopitem'>, string> = {
   ourproduct: '/products',
   shop: '/shop',
   cart: '/cart',
+  terms: '/terms',
+  privacy: '/privacy',
+  refunds: '/refund-policy',
   admin: '/admin'
 }
 
@@ -25,6 +28,9 @@ export function parsePath(pathname: string): Route {
     return parts[1] ? { page: 'shopitem', slug: decodeURIComponent(parts[1]) } : { page: 'shop' }
   }
   if (parts[0] === 'cart') return { page: 'cart' }
+  if (parts[0] === 'terms') return { page: 'terms' }
+  if (parts[0] === 'privacy') return { page: 'privacy' }
+  if (parts[0] === 'refund-policy') return { page: 'refunds' }
   if (parts[0] === 'admin') return { page: 'admin' }
   return { page: 'home' }
 }
